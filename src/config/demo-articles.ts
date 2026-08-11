@@ -38,8 +38,8 @@ export const demoArticles: DemoArticleMeta[] = [
     title: "Best Leather Keychains",
     fixturePath: path.join(fixturesDir, "leather-keychains.md"),
     problemSummary: [
-      "Broken external image hosts",
-      "Missing / weak alt text",
+      "Missing alt on IMAGE 1",
+      "Weak alt text on IMAGE 3",
     ],
   },
 ];

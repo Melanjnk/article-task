@@ -4,7 +4,6 @@ import { processArticle, processDemoQueue } from "@/lib/pipeline";
 import { toRuleConfig, andarClient } from "@/config/andar-client";
 import { headingStructureRule } from "@/rules/heading-structure.rule";
 import { productLinksRule } from "@/rules/product-links.rule";
-import { imageHostRule } from "@/rules/image-host.rule";
 import { imageCountRule } from "@/rules/image-count.rule";
 import { imageAltRule } from "@/rules/image-alt.rule";
 
@@ -60,7 +59,7 @@ describe("demo article queue", () => {
     expect(images.some((r) => r.status === "error")).toBe(true);
   });
 
-  it("detects non-Drive hosts and missing alt on keychains", async () => {
+  it("detects missing and weak alt text on keychains", async () => {
     const result = await processArticle({
       articleId: "leather-keychains",
       preferLiveGoogleDoc: false,
@@ -68,14 +67,13 @@ describe("demo article queue", () => {
       writeOutput: false,
     });
 
-    expect(result.article.images.some((img) => !img.isGoogleDrive)).toBe(true);
+    expect(result.article.images).toHaveLength(3);
+    expect(result.article.images.every((img) => img.isLocalMedia)).toBe(true);
+    expect(result.article.images[0].url).toBe("/images/leather-keychain.jpg");
     expect(result.article.images.some((img) => !img.alt.trim())).toBe(true);
 
-    const hosts = imageHostRule.check(result.article, config);
     const alts = imageAltRule.check(result.article, config);
-    expect(
-      hosts.some((r) => r.title === "Image not on Google Drive"),
-    ).toBe(true);
     expect(alts.some((r) => r.status === "error")).toBe(true);
+    expect(alts.some((r) => r.status === "warning")).toBe(true);
   });
 });

@@ -24,11 +24,11 @@ Highlights:
 
 Also consider [**The Cord Keychain**](https://www.andar.com/products/the-cord-keychain) if you want a softer carry, plus [**The Leather Care Kit**](https://www.andar.com/products/leather-care-kit) to keep edges conditioned.
 
-[**IMAGE 1**](https://cdn.example.com/images/keychain-hero.jpg)**. Alt tag: “”**
+[**IMAGE 1**](/images/leather-keychain.jpg)**. Alt tag: “”**
 
 [**IMAGE 2**](/images/leather-keychain.jpg)**. Alt tag: “leather keychain with brass hardware”**
 
-[**IMAGE 3**](https://images.unsplash.com/photo-demo-keychain)**. Alt tag: “keys”**
+[**IMAGE 3**](/images/leather-keychain.jpg)**. Alt tag: “keys”**
 
 ## FAQs
 

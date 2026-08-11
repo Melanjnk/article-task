@@ -106,7 +106,7 @@ The UI loads three fixture articles from [`src/config/demo-articles.ts`](src/con
 | --- | --- | --- |
 | `leather-dog-collars` | Live Google Doc attempt + Sample document fixture fallback | Multiple H1, weak alts |
 | `leather-wallets` | Synthetic stress fixture | Too few product links / images, weak metadata |
-| `leather-keychains` | Synthetic stress fixture | Broken external image hosts, missing/weak alt |
+| `leather-keychains` | Synthetic stress fixture | Missing / weak alt text |
 
 The primary article **tries the supplied Google Doc first** (`GoogleDocsArticleSource`, HTML then TXT export). If Google blocks export or image placeholders are missing from the export, the app falls back to the fixture of the **same document** and surfaces the reason in the UI.
 
