@@ -6,14 +6,15 @@ export interface ParsedImagePlaceholder {
 }
 
 const IMAGE_PLACEHOLDER_RE =
-  /\[\*\*?IMAGE\s+(\d+)\*\*?\]\((https?:\/\/[^)]+)\)\*\*\.\s*Alt tag:\s*[“"]([^”"]+)[”"]\*\*/gi;
+  /\[\*\*?IMAGE\s+(\d+)\*\*?\]\(((?:https?:\/\/|\/)[^)]+)\)\*\*\.\s*Alt tag:\s*[“"]([^”"]*)[”"]\*\*/gi;
 
 const IMAGE_PLACEHOLDER_LOOSE_RE =
-  /\[(?:\*\*)?IMAGE\s+(\d+)(?:\*\*)?\]\((https?:\/\/[^)]+)\)[^*]*Alt tag:\s*[“"']([^”"']+)[”"']/gi;
+  /\[(?:\*\*)?IMAGE\s+(\d+)(?:\*\*)?\]\(((?:https?:\/\/|\/)[^)]+)\)[^*]*Alt tag:\s*[“"']([^”"']*)[”"']/gi;
 
 /**
  * Parses conventions like:
  * [**IMAGE 1**](https://drive.google.com/...). Alt tag: “leather case”
+ * [**IMAGE 1**](/images/dog-collar.jpg). Alt tag: “leather dog collar”
  */
 export function parseImagePlaceholder(
   text: string,
@@ -63,4 +64,8 @@ export function extractAllImagePlaceholders(
 
 export function isImagePlaceholderLine(text: string): boolean {
   return /IMAGE\s+\d+/i.test(text) && /Alt tag:/i.test(text);
+}
+
+export function isLocalMediaUrl(url: string): boolean {
+  return url.startsWith("/images/") || url.startsWith("/public/images/");
 }

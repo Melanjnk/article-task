@@ -8,6 +8,7 @@ export const defaultClientRules = {
     requireGoogleDrive: true,
     requirePublic: true,
     requireAlt: true,
+    allowLocalMedia: true,
   },
   productLinks: {
     min: 3,

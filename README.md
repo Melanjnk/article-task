@@ -98,12 +98,25 @@ RAG becomes useful in production when the system has access to:
 - internal linking rules
 - historical published content
 
-## Known problems the demo detects
+## Demo queue (3 articles)
 
-- **Multiple H1s** — conclusion text is incorrectly marked as H1
-- **Weak image alt text** — “leather case / casing” heuristics warn (non-blocking)
-- **Drive public access** — reported as yes / no / unknown without failing parse
-- **Related article without URL** — “best leather keychain” warning
+The UI loads three fixture articles from [`src/config/demo-articles.ts`](src/config/demo-articles.ts):
+
+| ID | Source | Signature problems |
+| --- | --- | --- |
+| `leather-dog-collars` | Live Google Doc attempt + Sample document fixture fallback | Multiple H1, weak alts |
+| `leather-wallets` | Synthetic stress fixture | Too few product links / images, weak metadata |
+| `leather-keychains` | Synthetic stress fixture | Broken external image hosts, missing/weak alt |
+
+The primary article **tries the supplied Google Doc first** (`GoogleDocsArticleSource`, HTML then TXT export). If Google blocks export or image placeholders are missing from the export, the app falls back to the fixture of the **same document** and surfaces the reason in the UI.
+
+Canonical image URLs for dog collars remain Google Drive links (required by the challenge). The review UI maps those Drive file IDs to local demo previews under `/images/` so reviewers can see pictures offline. WordPress HTML keeps the Drive URLs.
+
+Pick an article in the queue strip. **Before** shows raw markdown; **After** shows clean WordPress HTML beside a live QA score.
+
+To add more articles later: drop a `.md` fixture under `src/fixtures/`, register it in `demoArticles`, and the same `processArticle({ articleId })` pipeline applies. At millions of items this becomes a worker over the same IDs — no DB is required for the demo.
+
+Drive public probes run for the primary article by default and may return `yes` / `no` / `unknown`. Pass `?checkDrive=0` or `?source=fixture` on `/api/article` to force offline mode.
 
 ## Limitations
 
@@ -140,4 +153,4 @@ npm run generate:output
 npm run dev
 ```
 
-Then open the review dashboard, inspect blocking errors (multiple H1), warnings (weak alts), WordPress fields, and note that Publish stays disabled until errors are cleared.
+Then open the review dashboard, switch between the 3 queue cards, compare Before/After, and note that Publish stays disabled while blocking errors remain.

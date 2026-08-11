@@ -15,6 +15,7 @@ export interface RuleConfig {
     requireGoogleDrive: boolean;
     requirePublic: boolean;
     requireAlt: boolean;
+    allowLocalMedia: boolean;
   };
   productLinks: {
     min: number;

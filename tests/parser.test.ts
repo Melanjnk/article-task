@@ -70,11 +70,17 @@ describe("article parser", () => {
     expect(article.images[0].driveFileId).toBe(
       "1vl_da5-h_bccKoUrdlmC-KDkRWsazvjO",
     );
+    expect(article.images[1].driveFileId).toBe(
+      "16B8Rwecab8Ze2dgXzGqJ-DHVT8MXBKjr",
+    );
+    expect(article.images[2].driveFileId).toBe(
+      "1WCLKwQMyyOrUjZc6JHXojsiarr7A20yb",
+    );
   });
 });
 
 describe("image placeholder parser", () => {
-  it("parses the IMAGE N convention", () => {
+  it("parses the IMAGE N convention with Drive URLs", () => {
     const line =
       '[**IMAGE 1**](https://drive.google.com/file/d/1vl_da5-h_bccKoUrdlmC-KDkRWsazvjO/view)**. Alt tag: “leather case”**';
     const parsed = parseImagePlaceholder(line);
@@ -84,6 +90,14 @@ describe("image placeholder parser", () => {
     expect(extractGoogleDriveFileId(parsed!.url)).toBe(
       "1vl_da5-h_bccKoUrdlmC-KDkRWsazvjO",
     );
+  });
+
+  it("parses local media IMAGE placeholders", () => {
+    const line =
+      '[**IMAGE 1**](/images/leather-wallet.jpg)**. Alt tag: “wallet”**';
+    const parsed = parseImagePlaceholder(line);
+    expect(parsed?.url).toBe("/images/leather-wallet.jpg");
+    expect(parsed?.alt).toBe("wallet");
   });
 
   it("extracts all placeholders from fixture", () => {

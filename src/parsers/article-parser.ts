@@ -15,6 +15,7 @@ import {
 } from "@/lib/google-drive";
 import {
   isImagePlaceholderLine,
+  isLocalMediaUrl,
   parseImagePlaceholder,
 } from "@/parsers/image-placeholder-parser";
 import { renderArticleHtml } from "@/renderers/html-renderer";
@@ -253,7 +254,8 @@ function parseMarkdownArticle(
           driveFileId,
           alt: parsed.alt,
           isGoogleDrive: isGoogleDriveUrl(parsed.url),
-          isPublic: "unknown",
+          isLocalMedia: isLocalMediaUrl(parsed.url),
+          isPublic: isLocalMediaUrl(parsed.url) ? true : "unknown",
         };
         images.push(image);
         blocks.push({
@@ -263,6 +265,7 @@ function parseMarkdownArticle(
           alt: image.alt,
           driveFileId: image.driveFileId,
           isGoogleDrive: image.isGoogleDrive,
+          isLocalMedia: image.isLocalMedia,
         });
         links.push({
           text: parsed.label ?? "image",
@@ -445,7 +448,8 @@ function parseHtmlArticle(
           driveFileId: extractGoogleDriveFileId(href),
           alt: altMatch[1].trim(),
           isGoogleDrive: isGoogleDriveUrl(href),
-          isPublic: "unknown",
+          isLocalMedia: isLocalMediaUrl(href),
+          isPublic: isLocalMediaUrl(href) ? true : "unknown",
         };
         images.push(image);
         blocks.push({
@@ -461,7 +465,8 @@ function parseHtmlArticle(
           driveFileId: extractGoogleDriveFileId(placeholder.url),
           alt: placeholder.alt,
           isGoogleDrive: isGoogleDriveUrl(placeholder.url),
-          isPublic: "unknown",
+          isLocalMedia: isLocalMediaUrl(placeholder.url),
+          isPublic: isLocalMediaUrl(placeholder.url) ? true : "unknown",
         };
         images.push(image);
         blocks.push({ type: "image", ...image });

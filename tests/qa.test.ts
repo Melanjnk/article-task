@@ -84,6 +84,7 @@ describe("QA rules", () => {
       ...article.images[0],
       url: "https://cdn.example.com/collar.jpg",
       isGoogleDrive: false,
+      isLocalMedia: false,
       driveFileId: undefined,
     };
     const results = imageHostRule.check(article, config);

@@ -5,6 +5,7 @@ export interface ClientRuleConfig {
     requireGoogleDrive: boolean;
     requirePublic: boolean;
     requireAlt: boolean;
+    allowLocalMedia: boolean;
   };
   productLinks: {
     min: number;

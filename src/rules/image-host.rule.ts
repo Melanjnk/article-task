@@ -15,19 +15,38 @@ export const imageHostRule: ArticleRule = {
     }
 
     const results: ValidationResult[] = [];
-    const nonDrive = article.images.filter((img) => !img.isGoogleDrive);
+    const allowLocal = config.images.allowLocalMedia;
 
-    if (nonDrive.length === 0 && article.images.length > 0) {
-      results.push({
-        ruleId: "image-host",
-        status: "pass",
-        title: "Images use Google Drive",
-        message: "All images reference Google Drive URLs.",
-        location: "images",
-      });
+    const invalidHost = article.images.filter((img) => {
+      if (img.isGoogleDrive) return false;
+      if (allowLocal && img.isLocalMedia) return false;
+      return true;
+    });
+
+    const localImages = article.images.filter((img) => img.isLocalMedia);
+    const driveImages = article.images.filter((img) => img.isGoogleDrive);
+
+    if (invalidHost.length === 0 && article.images.length > 0) {
+      if (driveImages.length === article.images.length) {
+        results.push({
+          ruleId: "image-host",
+          status: "pass",
+          title: "Images use Google Drive",
+          message: "All images reference Google Drive URLs.",
+          location: "images",
+        });
+      } else if (localImages.length > 0) {
+        results.push({
+          ruleId: "image-host",
+          status: "pass",
+          title: "Image hosts accepted",
+          message: `Accepted ${driveImages.length} Google Drive and ${localImages.length} local CMS media image(s).`,
+          location: "images",
+        });
+      }
     }
 
-    for (const image of nonDrive) {
+    for (const image of invalidHost) {
       results.push({
         ruleId: "image-host",
         status: "error",
@@ -39,6 +58,16 @@ export const imageHostRule: ArticleRule = {
 
     if (config.images.requirePublic) {
       for (const image of article.images) {
+        if (image.isLocalMedia) {
+          results.push({
+            ruleId: "image-host",
+            status: "pass",
+            title: "Local media public",
+            message: `${image.label ?? "Image"} is served from local CMS media and is publicly reachable in the demo.`,
+            location: image.label,
+          });
+          continue;
+        }
         if (!image.isGoogleDrive) continue;
         if (image.isPublic === true) {
           results.push({

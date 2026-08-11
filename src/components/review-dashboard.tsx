@@ -1,17 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ArticlePipelineResult } from "@/lib/pipeline";
 import type { PublishResult } from "@/domain/publishing";
+import { ArticleQueue } from "@/components/article-queue";
+import { BeforeAfterSplit } from "@/components/before-after-split";
 import { QaSummaryCard } from "@/components/qa-summary";
 import { ValidationList } from "@/components/validation-list";
 import { MetadataCard } from "@/components/metadata-card";
 import { ArticleStatsCard } from "@/components/article-stats";
 import { ImageReview } from "@/components/image-review";
 import { LinkReview } from "@/components/link-review";
-import { ArticlePreview } from "@/components/article-preview";
 
-export function ReviewDashboard({ data }: { data: ArticlePipelineResult }) {
+export function ReviewDashboard({ queue }: { queue: ArticlePipelineResult[] }) {
+  const [selectedId, setSelectedId] = useState(queue[0]?.articleId ?? "");
   const [showHtml, setShowHtml] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishResult, setPublishResult] = useState<PublishResult | null>(
@@ -19,18 +21,35 @@ export function ReviewDashboard({ data }: { data: ArticlePipelineResult }) {
   );
   const [publishError, setPublishError] = useState<string | null>(null);
 
+  const data =
+    queue.find((item) => item.articleId === selectedId) ?? queue[0];
+
+  useEffect(() => {
+    setShowHtml(false);
+    setPublishResult(null);
+    setPublishError(null);
+  }, [selectedId]);
+
   const errors = useMemo(
-    () => data.qa.results.filter((r) => r.status === "error"),
-    [data.qa.results],
+    () => data?.qa.results.filter((r) => r.status === "error") ?? [],
+    [data],
   );
   const warnings = useMemo(
-    () => data.qa.results.filter((r) => r.status === "warning"),
-    [data.qa.results],
+    () => data?.qa.results.filter((r) => r.status === "warning") ?? [],
+    [data],
   );
   const passes = useMemo(
-    () => data.qa.results.filter((r) => r.status === "pass"),
-    [data.qa.results],
+    () => data?.qa.results.filter((r) => r.status === "pass") ?? [],
+    [data],
   );
+
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-10 text-sm text-slate-600">
+        No demo articles found.
+      </div>
+    );
+  }
 
   const canPublish = data.qa.canPublish;
 
@@ -78,10 +97,7 @@ export function ReviewDashboard({ data }: { data: ArticlePipelineResult }) {
             </h1>
             <p className="mt-1 text-sm text-slate-600">
               Client: {data.client.name} · CMS: {data.client.cms} · Source:{" "}
-              {data.source.type}
-              {data.source.fallbackReason
-                ? ` (fallback: ${data.source.fallbackReason})`
-                : ""}
+              {data.source.type} · ID: {data.articleId}
             </p>
           </div>
           <div className="flex flex-col items-end gap-2">
@@ -125,7 +141,19 @@ export function ReviewDashboard({ data }: { data: ArticlePipelineResult }) {
         ) : null}
       </header>
 
-      <QaSummaryCard qa={data.qa} />
+      <ArticleQueue
+        queue={queue}
+        selectedId={data.articleId}
+        onSelect={setSelectedId}
+      />
+
+      <QaSummaryCard qa={data.qa} resetKey={data.articleId} />
+
+      <BeforeAfterSplit
+        sourceContent={data.sourceContent}
+        html={data.article.html}
+        previewHtml={data.previewHtml}
+      />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <ValidationList title="Blocking errors" items={errors} />
@@ -185,7 +213,7 @@ export function ReviewDashboard({ data }: { data: ArticlePipelineResult }) {
               <div className="text-xs font-medium uppercase tracking-wide text-slate-500">
                 {label}
               </div>
-              <div className="mt-1 text-slate-900">{value}</div>
+              <div className="mt-1 text-slate-900">{value || "—"}</div>
             </div>
           ))}
         </div>
@@ -204,8 +232,6 @@ export function ReviewDashboard({ data }: { data: ArticlePipelineResult }) {
           ) : null}
         </div>
       </section>
-
-      <ArticlePreview html={data.article.html} />
     </div>
   );
 }

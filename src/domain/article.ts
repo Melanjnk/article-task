@@ -57,6 +57,7 @@ export interface ImageBlock {
   alt: string;
   driveFileId?: string;
   isGoogleDrive: boolean;
+  isLocalMedia?: boolean;
 }
 
 export interface QuoteBlock {
@@ -85,6 +86,9 @@ export interface ArticleImage {
   driveFileId?: string;
   alt: string;
   isGoogleDrive: boolean;
+  isLocalMedia?: boolean;
+  /** Optional local/CMS preview for the review UI (Drive URL stays canonical). */
+  previewUrl?: string;
   isPublic?: boolean | "unknown";
 }
 
