@@ -17,7 +17,14 @@ npm run build
 npm run generate:output
 ```
 
-`npm run generate:output` writes clean article HTML to `output/article.html`.
+`npm run generate:output` writes clean article HTML for every demo article:
+
+```text
+output/article1.html   # leather-dog-collars
+output/article2.html   # leather-wallets
+output/article3.html   # leather-keychains
+output/article.html    # alias of article1 (challenge deliverable)
+```
 
 Optional semantic review: set `OPENAI_API_KEY` in the environment. The app works fully without it.
 
@@ -30,7 +37,7 @@ Optional semantic review: set `OPENAI_API_KEY` in the environment. The app works
 | Normalized `Article` model | `domain/article.ts` |
 | Deterministic QA rule engine | `rules/*` + configurable `ClientProfile` (`config/andar-client.ts`) |
 | Review UI | `components/review-dashboard.tsx` and related cards |
-| Clean HTML renderer | `renderers/html-renderer.ts` → `output/article.html` |
+| Clean HTML renderer | `renderers/html-renderer.ts` → `output/article1.html` … `articleN.html` (+ `article.html` alias) |
 | Mock WordPress publish | `POST /api/publish` + `MockWordPressPublisher` |
 | Publish gate on blocking errors | UI disables publish when `qa.canPublish` is false |
 | Optional semantic LLM layer | `semantic/optional-llm-reviewer.ts` |

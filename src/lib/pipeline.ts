@@ -32,6 +32,8 @@ export interface ArticlePipelineResult {
   article: Article;
   /** Review-UI HTML that swaps Drive files for local demo previews when mapped. */
   previewHtml: string;
+  /** Written output filename when writeOutput is enabled, e.g. article1.html */
+  outputFileName?: string;
   qa: QaSummary;
   semanticIssues: SemanticIssue[];
   source: {
@@ -60,20 +62,7 @@ function attachPreviewUrls(article: Article): Article {
     previewUrl: previewUrlForImage(image),
   }));
 
-  const blocks = article.blocks.map((block) => {
-    if (block.type !== "image") return block;
-    const matched = images.find(
-      (img) => img.url === block.url && img.label === block.label,
-    );
-    return matched
-      ? {
-          ...block,
-          // Keep canonical Drive URL on the block for publishing HTML.
-        }
-      : block;
-  });
-
-  return { ...article, images, blocks };
+  return { ...article, images };
 }
 
 function renderPreviewHtml(article: Article): string {
@@ -91,6 +80,34 @@ function renderPreviewHtml(article: Article): string {
   return renderArticleHtml(previewArticle);
 }
 
+/** Stable output names: article1.html, article2.html, ... by demo catalog order. */
+export function outputFileNameForArticleId(articleId: string): string {
+  const index = listDemoArticles().findIndex(
+    (article) => article.id === articleId,
+  );
+  if (index < 0) {
+    return `article-${articleId}.html`;
+  }
+  return `article${index + 1}.html`;
+}
+
+async function writeArticleOutput(
+  articleId: string,
+  html: string,
+): Promise<string> {
+  const outputDir = path.join(process.cwd(), "output");
+  await mkdir(outputDir, { recursive: true });
+  const fileName = outputFileNameForArticleId(articleId);
+  await writeFile(path.join(outputDir, fileName), html, "utf8");
+
+  // Keep legacy article.html as a copy of article1 for challenge deliverables.
+  if (fileName === "article1.html") {
+    await writeFile(path.join(outputDir, "article.html"), html, "utf8");
+  }
+
+  return fileName;
+}
+
 export async function processArticle(options?: {
   articleId?: string;
   preferLiveGoogleDoc?: boolean;
@@ -105,11 +122,9 @@ export async function processArticle(options?: {
 
   const preferLive =
     options?.preferLiveGoogleDoc ?? articleId === "leather-dog-collars";
-  // Probe Drive for the primary Google Doc article; keep other fixtures offline-fast.
   const checkDrive =
     options?.checkDrivePublic ?? articleId === "leather-dog-collars";
-  const writeOutput =
-    options?.writeOutput ?? articleId === DEFAULT_DEMO_ARTICLE_ID;
+  const writeOutput = options?.writeOutput ?? false;
 
   const source = preferLive
     ? new GoogleDocsArticleSource(undefined, fetch, demo.fixturePath)
@@ -122,8 +137,6 @@ export async function processArticle(options?: {
   let sourceUrl = raw.sourceUrl;
   let fallbackReason = raw.fallbackReason;
 
-  // If live HTML/txt parse lost critical structure, fall back to the fixture body
-  // while preserving the live attempt URL/reason for transparency.
   if (
     preferLive &&
     (article.images.length === 0 || !article.metaTitle || !article.title)
@@ -159,10 +172,9 @@ export async function processArticle(options?: {
   const semanticReviewer = createSemanticReviewer();
   const semanticIssues = await semanticReviewer.review(article);
 
+  let outputFileName: string | undefined;
   if (writeOutput) {
-    const outputDir = path.join(process.cwd(), "output");
-    await mkdir(outputDir, { recursive: true });
-    await writeFile(path.join(outputDir, "article.html"), article.html, "utf8");
+    outputFileName = await writeArticleOutput(articleId, article.html);
   }
 
   return {
@@ -171,6 +183,7 @@ export async function processArticle(options?: {
     sourceContent,
     article,
     previewHtml,
+    outputFileName,
     qa,
     semanticIssues,
     source: {
@@ -201,6 +214,7 @@ export async function processDemoQueue(options?: {
 }): Promise<ArticlePipelineResult[]> {
   const articles = listDemoArticles();
   const results: ArticlePipelineResult[] = [];
+  const writeOutput = options?.writeOutput ?? true;
 
   for (const meta of articles) {
     results.push(
@@ -210,8 +224,7 @@ export async function processDemoQueue(options?: {
           options?.preferLiveGoogleDoc ?? meta.id === "leather-dog-collars",
         checkDrivePublic:
           options?.checkDrivePublic ?? meta.id === "leather-dog-collars",
-        writeOutput:
-          options?.writeOutput ?? meta.id === DEFAULT_DEMO_ARTICLE_ID,
+        writeOutput,
       }),
     );
   }

@@ -18,6 +18,7 @@ describe("demo article queue", () => {
     const queue = await processDemoQueue({
       preferLiveGoogleDoc: false,
       checkDrivePublic: false,
+      writeOutput: true,
     });
     expect(queue).toHaveLength(3);
     for (const item of queue) {
@@ -25,7 +26,23 @@ describe("demo article queue", () => {
       expect(item.article.html).toContain("<h1>");
       expect(item.wordpressFields.title.length).toBeGreaterThan(0);
       expect(item.previewHtml.length).toBeGreaterThan(0);
+      expect(item.outputFileName).toMatch(/^article\d+\.html$/);
     }
+
+    const { existsSync, readFileSync } = await import("node:fs");
+    expect(existsSync("output/article1.html")).toBe(true);
+    expect(existsSync("output/article2.html")).toBe(true);
+    expect(existsSync("output/article3.html")).toBe(true);
+    expect(existsSync("output/article.html")).toBe(true);
+    expect(readFileSync("output/article1.html", "utf8")).toContain(
+      "Best Leather Dog Collars",
+    );
+    expect(readFileSync("output/article2.html", "utf8")).toContain(
+      "Best Leather Wallets",
+    );
+    expect(readFileSync("output/article3.html", "utf8")).toContain(
+      "Best Leather Keychains",
+    );
   });
 
   it("detects multiple H1 on dog collars", async () => {

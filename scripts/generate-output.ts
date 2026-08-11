@@ -1,22 +1,19 @@
-import { processArticle } from "../src/lib/pipeline";
+import { processDemoQueue } from "../src/lib/pipeline";
 
 async function main() {
-  const result = await processArticle({
-    articleId: "leather-dog-collars",
+  const queue = await processDemoQueue({
     preferLiveGoogleDoc: false,
     checkDrivePublic: false,
     writeOutput: true,
   });
 
-  console.log(`Wrote output/article.html (${result.article.html.length} bytes)`);
-  console.log(`Title: ${result.article.title}`);
-  console.log(`Images: ${result.article.images.length}`);
-  console.log(
-    `Image 1: ${result.article.images[0]?.url} alt="${result.article.images[0]?.alt}"`,
-  );
-  console.log(`Product links: ${result.article.stats.productLinkCount}`);
-  console.log(`H1 count: ${result.article.stats.h1Count}`);
-  console.log(`QA score: ${result.qa.score}`);
+  for (const [index, result] of queue.entries()) {
+    console.log(
+      `[${index + 1}] ${result.outputFileName} — ${result.article.title} (${result.article.html.length} bytes, score ${result.qa.score})`,
+    );
+  }
+
+  console.log(`Wrote ${queue.length} article HTML files under output/`);
 }
 
 main().catch((error) => {
