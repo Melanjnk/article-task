@@ -18,7 +18,7 @@ export function ValidationList({
 }) {
   if (items.length === 0) {
     return (
-      <section className="rounded-lg border border-slate-200 bg-white p-4">
+      <section className="min-w-0 rounded-lg border border-slate-200 bg-white p-4">
         <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
         <p className="mt-2 text-sm text-slate-500">None</p>
       </section>
@@ -26,7 +26,7 @@ export function ValidationList({
   }
 
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-4">
+    <section className="min-w-0 rounded-lg border border-slate-200 bg-white p-4">
       <h3 className="text-sm font-semibold text-slate-800">
         {title}{" "}
         <span className="font-normal text-slate-500">({items.length})</span>
@@ -35,12 +35,16 @@ export function ValidationList({
         {items.map((item, index) => (
           <li
             key={`${item.ruleId}-${item.title}-${index}`}
-            className={`rounded-md border px-3 py-2 text-sm ${STATUS_STYLES[item.status]}`}
+            className={`min-w-0 overflow-hidden rounded-md border px-3 py-2 text-sm ${STATUS_STYLES[item.status]}`}
           >
-            <div className="font-medium">{item.title}</div>
-            <p className="mt-1 opacity-90">{item.message}</p>
+            <div className="font-medium break-words">{item.title}</div>
+            <p className="mt-1 break-all opacity-90 [overflow-wrap:anywhere]">
+              {item.message}
+            </p>
             {item.location ? (
-              <p className="mt-1 text-xs opacity-70">Location: {item.location}</p>
+              <p className="mt-1 break-all text-xs opacity-70 [overflow-wrap:anywhere]">
+                Location: {item.location}
+              </p>
             ) : null}
           </li>
         ))}

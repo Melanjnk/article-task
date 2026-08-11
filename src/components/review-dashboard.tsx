@@ -85,7 +85,7 @@ export function ReviewDashboard({ queue }: { queue: ArticlePipelineResult[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-7xl space-y-4 overflow-x-hidden px-4 py-6 sm:px-6">
       <header className="rounded-lg border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -155,7 +155,7 @@ export function ReviewDashboard({ queue }: { queue: ArticlePipelineResult[] }) {
         previewHtml={data.previewHtml}
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-3">
         <ValidationList title="Blocking errors" items={errors} />
         <ValidationList title="Warnings" items={warnings} />
         <ValidationList title="Passed checks" items={passes} />
@@ -173,7 +173,9 @@ export function ReviewDashboard({ queue }: { queue: ArticlePipelineResult[] }) {
                 className="rounded-md border border-slate-100 bg-slate-50 px-3 py-2 text-sm"
               >
                 <div className="font-medium">{issue.title}</div>
-                <p className="mt-1 text-slate-700">{issue.message}</p>
+                <p className="mt-1 break-all text-slate-700 [overflow-wrap:anywhere]">
+                  {issue.message}
+                </p>
               </li>
             ))}
           </ul>
